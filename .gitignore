@@ -1,0 +1,4 @@
+node_modules/
+dist/
+# Source files for rebuilding the player. The .blend files contain a path from the build computer.
+raw/

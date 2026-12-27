@@ -1,0 +1,21 @@
+{
+  "name": "opus-5.6-football-game",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "scripts": {
+    "start": "vite --open --port 5270",
+    "phone": "npm run build && vite preview --host --port 5270 --strictPort",
+    "build": "vite build --base=./",
+    "test": "node --test tests/rules.test.mjs tests/human.test.mjs",
+    "matches": "node tests/batch.mjs 6"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  },
+  "private": true
+}
