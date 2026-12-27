@@ -49,4 +49,4 @@
 ## How the work was done
 - Skills used: superpowers:brainstorming (plan), dev-journey (the journey page), handoff-after-clear (this file). Always on: ponytail (smallest change that works) and asd-ste100 (short, plain English).
 - Small measuring scripts were temporary. The shot test puts one player with the ball at 13 or 19 m, calls `m.step({ mx: 1, mz, release: { shoot: seconds } })` for 150 seeds, and records the ball height at the goal line. `free()` in tests/human.test.mjs gives the starting position.
-- Cleanup of temporary files on the build computer waits for the owner's yes. The list is in the private project memory.
+- Cleanup of temporary files is finished. The MakeHuman pack and the Blender profile with MPFB are in `../player-build-files` on the build computer (`assets` and `blenderhome`).
