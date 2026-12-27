@@ -1,39 +1,52 @@
 # HANDOFF - Opus 5.6 Football
-The owner chose: code + free motion/body data. No Higgsfield, no paid services, few approvals. The owner also asked for Blender rigging (done).
-Reference folders (the owner's, do not edit): ../chatgpt-vs-claude-make-fifa-prompt-potato, ../fc27-remake-claude-fable-5-2-higgsfield-tikoco
-## State 2026-12-27: playable
-- Start: `npm start` (port 5270). Player guide + licences: README.md. Design: docs/DESIGN.md.
-- src/sim = rules + AI, no graphics, fixed 60 Hz, seeded. src/view = three.js. src/main.js = loop, cameras, HUD, menus.
-- Rebuild body, rig and clips: `sh tools/build_all.sh <unzipped MakeHuman CC0 pack>` (needs Blender 5.3 + MPFB 2.0.18; set BLENDER_USER_RESOURCES to the profile with MPFB).
-## Checks
-- `npm test` (30 tests). `npm run matches` (AI v AI averages). `node tests/play.mjs <0.45|0.75|1|1.3> <matches>` (scripted player per difficulty).
-- Browser: `?test` exposes window.G (m, view, pose, run, paused). `?test&auto&me=0&time=rain&a=3&b=5&half=4&win=pens&seed=6` skips the menu.
-- Chrome slows a covered window to 1 frame/s. Bring it to the front before you measure fps.
-## Facts that cost time
-- Element ids: menu selects are `o_*`; the HUD card is `me`. A clash here left the player without control.
-- The receiver ignores a stick still held from the pass (m.stick) and runs on to through balls (m.lead).
-- `ease` in match.js makes levels below Professional easier. Default level: Semi-pro.
-## Phone version (2026-12-27)
-- `npm run phone` builds to dist/ and serves it on the local network (port 5270). Wi-Fi is a Public network in Windows, so the firewall must allow Node.js.
-- src/touch.js = stick, buttons, taps. `?phone` forces touch controls on a computer; `?lite=1` or `?lite=0` sets the light graphics.
-- `m.auto` = automatic switching in defence (menu option, on by default, also on the computer). `i.to` in the input = the tapped team-mate.
-- Below 60 fps one frame holds several steps. The stick must stay in each step (fixed in main.js; before the fix players ran at about 0.3 m/s at 30 fps).
-- Emulated phone (844x390, CPU slowed 4 times): 17 to 45 fps in different runs, 120 fps without the slowdown, about 0.8 million triangles. No real phone tested.
-## Next
-- The owner's phone: an iPhone (Safari). Waiting for the fps number, tap accuracy and button reach. If it holds 60 fps, try `?lite=0` (full graphics) and make it the default for fast phones.
-- Cleanup waits for the owner's yes: scratchpad `video` and `out`, the build-check folder `ft27`, raw/*.blend1 (about 205 MB). The full paths are in the private project memory, not here. Keep `assets` and `blenderhome` there (needed to rebuild the player).
-The owner plays it and reports feel: pass aim, player switching, difficulty. Those need a person.
-## Open items
-- Publishing: repo name `opus-5.6-football-game`, MIT licence, the two video pictures stay with credit. `.github/workflows/pages.yml` tests, builds and publishes the game and the journey. The build uses relative paths (`--base=./`). raw/ is in .gitignore because its .blend files contain a path from the build computer. The repo and the page are public. The title is a working title: the first title was "Full Time 27", and the owner will choose a new one.
-- Do not run `npm ci`, also not with `--dry-run`, while the game server runs: it deleted part of node_modules.
+**Read this first in each new session.** There is no CLAUDE.md in this repo. The player guide is README.md, the design is docs/DESIGN.md, and the full history is DEVELOPMENT-JOURNEY.html.
+
+## Current state (verified 2026-12-27)
+- The game is finished, public and playable: https://az9713.github.io/opus-5.6-football-game/ (repo: https://github.com/az9713/opus-5.6-football-game, branch `main`, MIT licence).
+- Each push to `main` starts `.github/workflows/pages.yml`: 30 tests, build, then publish of the game and the journey page only. The run for commit `332f82e` passed, and the live page answered.
+- README.md has a first-match guide, all controls, and "How the other players think" with 20 links to exact code lines. The links point to commit `aecb88c`. If the rules in src/ change, update these links.
+- Decided by the owner: the title stays "Opus 5.6 Football" (the first title was "Full Time 27"). README.md only, no README.html. The two video pictures stay, with credit. No Higgsfield and no paid services.
+- Not in the repo: `raw/` (in .gitignore), because its .blend files contain a path from the build computer. It exists only on the build computer.
+
+## Next task
+- **Start here: ask the owner for play feedback, then fix what they report.** No person has reported yet how the game feels. Ask about pass aim, player switching, difficulty and sound. Change numbers in src/sim, run the checks below, then push.
+- iPhone test (Safari, live page): ask for the fps number, tap accuracy and button reach. If it holds 60 fps, try `?lite=0` (full graphics) and make it the default for fast phones.
+- Offered, not decided: make long shot presses less extreme. Measured on simulated shots at the middle of the goal, from 13 and 19 m, no keeper in the way: hold 0.3 s = 1 to 7% over the goal, 0.5 s = 11 to 22%, 0.7 s = about 58%, 0.8 s or more = 93 to 98%. The height is set in `humanKick` in src/sim/match.js.
+- If the owner asks for something else, that comes first.
+
+## Open faults and gaps
 - Teams score about three times their expected goals. Cause not known.
 - Once, Escape showed the main menu and not the pause menu. Not reproduced, cause not known.
 - The standing tackle and the keeper's throw have no clips of their own.
-- The automatic pause when the phone turns upright is not tested.
-- The Prompt Potato reference page has three errors. The owner decides if they are corrected.
-## Measured on the final build
-- Before the phone version: 25 of 25 tests passed. 114 fps over 20 s on the plain URL (1925x915 pixels, laptop with a separate graphics card, window in front). Built-in graphics chip not measured.
+- Not tested: a real phone, a real gamepad, the built-in graphics chip, sound by ear, the automatic pause when the phone turns upright.
+
+## Run and check
+- `npm start` (port 5270). `npm run phone` builds and serves on the local network. Windows must allow Node.js through the firewall for a Public network.
+- `npm test` (18 rule tests, 12 control tests). `npm run matches` (AI v AI averages). `node tests/play.mjs <0.45|0.75|1|1.3> <matches>` (scripted player per difficulty).
+- Browser: `?test` exposes window.G (m, view, pose, run, paused). `?test&auto&me=0&time=rain&a=3&b=5&half=4&win=pens&seed=6` skips the menu. `?phone` forces touch controls. `?lite=1` or `?lite=0` sets the light graphics.
+- Before a push: search the files for names, computer paths and device models. The owner wants no personal details in the docs.
+
+## Code map
+- src/sim = rules + AI, no graphics, fixed 60 Hz, seeded. src/view = three.js. src/main.js = loop, cameras, HUD, menus. src/touch.js = phone stick, buttons, taps.
+- Rebuild body, rig and clips: `sh tools/build_all.sh <unzipped MakeHuman CC0 pack>` (needs raw/, Blender 5.3 and MPFB 2.0.18; set BLENDER_USER_RESOURCES to the profile with MPFB).
+
+## Facts that cost time
+- Do not run `npm ci` while the game server runs, also not with `--dry-run`: it deleted part of node_modules. To test a clean install, copy the files to another folder first.
+- Chrome slows a covered window to 1 frame/s. Bring it to the front before you measure fps.
+- Element ids: menu selects are `o_*`; the HUD card is `me`. A clash here left the player without control.
+- The receiver ignores a stick still held from the pass (m.stick) and runs on to through balls (m.lead).
+- `ease` in match.js makes levels below Professional easier. Default level: Semi-pro.
+- `m.auto` = automatic switching in defence (menu option, on by default). `i.to` in the input = the tapped team-mate.
+- Below 60 fps one frame holds several steps. The stick must stay in each step (before the fix, players ran at about 0.3 m/s at 30 fps).
+- The build uses relative paths (`--base=./`), because the page is in a subfolder of the site.
+
+## Measured (2026-12-27)
+- Laptop with a separate graphics card, window in front: 114 fps over 20 s. Live page: about 144 fps in a short check.
+- Emulated phone (844x390, CPU slowed 4 times): 17 to 45 fps, 120 fps without the slowdown.
 - AI v AI, 16 matches: 3.8 goals, 17 shots, 75% pass success, 2.6 offsides, 3.9 corners per match.
 - Scripted player, 4 matches per level: 0.45 = 1 win, 1 draw; 0.75 = 1 draw; 1 = 1 win, 1 draw; 1.3 = 0. Dribble-only: 0.45 = 1 win, 3 draws; 0.75 = 3 draws, 1 loss.
 
-- `DEVELOPMENT-JOURNEY.html`: how and why the game was built, from the two videos to the phone version (one file, pictures inside).
+## How the work was done
+- Skills used: superpowers:brainstorming (plan), dev-journey (the journey page), handoff-after-clear (this file). Always on: ponytail (smallest change that works) and asd-ste100 (short, plain English).
+- Small measuring scripts were temporary. The shot test puts one player with the ball at 13 or 19 m, calls `m.step({ mx: 1, mz, release: { shoot: seconds } })` for 150 seeds, and records the ball height at the goal line. `free()` in tests/human.test.mjs gives the starting position.
+- Cleanup of temporary files on the build computer waits for the owner's yes. The list is in the private project memory.
