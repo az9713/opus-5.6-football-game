@@ -91,26 +91,31 @@ The match is not scripted: no goal, pass or result is written in advance. The pl
 
 ### What decides the movement
 
-1. **Team plan, 10 times per second.** For each team, the code calculates who can reach the ball first. It gives out jobs: one player goes to the ball or presses its owner, a second player covers, and others mark opponents.
-2. **Position, 60 times per second.** Each player has a home place from the formation, for example 4-3-3. That place moves with the ball, and changes between attack and defence.
-3. **Movement without the ball.** Attackers look at 7 nearby places and choose one with space and a clear line for a pass. Sometimes they run behind the defence, and some runs start too early. That is how offsides happen.
-4. **Decision with the ball, about 3 to 5 times per second.** The player compares a shot, a pass to each team-mate, a cross and 9 dribble directions. Each option gets a score: how much it helps to score a goal, against the risk of losing the ball. If no pass or shot has a better score, the player keeps dribbling.
-5. **The goalkeeper.** The keeper calculates where the shot will arrive, waits for a short reaction time, then moves or dives. At penalties, a computer keeper guesses a side.
+1. **Team plan, 10 times per second.** For each team, the code calculates who can reach the ball first. It gives out jobs: one player goes to the ball or presses its owner, a second player covers, and others mark opponents. Code: [`team`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L39-L49), [`press`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L87-L93).
+2. **Position, 60 times per second.** Each player has a home place from the formation, for example 4-3-3. That place moves with the ball, and changes between attack and defence. Code: [`shape`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L19-L37), [`players`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L51-L70).
+3. **Movement without the ball.** Attackers look at 7 nearby places and choose one with space and a clear line for a pass. Sometimes they run behind the defence, and some runs start too early. That is how offsides happen. Code: [`support`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L94-L102).
+4. **Decision with the ball, about 3 to 5 times per second.** The player compares a shot, a pass to each team-mate, a cross and 9 dribble directions. Each option gets a score: how much it helps to score a goal, against the risk of losing the ball. If no pass or shot has a better score, the player keeps dribbling. Code: [`carry`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L112-L124), [`options`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L104-L110), [chance of a goal, `xg`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L7-L11), [chance that a pass arrives, `lane`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L12-L16).
+5. **The goalkeeper.** The keeper calculates where the shot will arrive, waits for a short reaction time, then moves or dives. At penalties, a computer keeper guesses a side. Code: [`keeperShot`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L133-L140).
+
+To move a player, these rules choose only a target place and a speed. Two other parts turn that into movement:
+
+- **Running:** the player speeds up, slows down and turns within limits, and players cannot overlap. Code: [`move`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L56-L73). The full order of one step, 60 times per second, is in [`step`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L39-L53).
+- **The body on the screen:** the drawing code mixes the walk, jog, run and sprint clips to match the speed. Code: [`players.js`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/view/players.js#L43-L61).
 
 **Example:** you run at a defender. One opponent presses you, and a second one covers the way to the goal. If you pass, the jobs change within a tenth of a second.
 
 ### Why each match is different
 
 - **You:** the other players react to each move that you make.
-- **Chance:** each match starts with a new random number. It makes small differences in decisions, kicks and tackles.
-- **Player ratings:** pace, passing, shooting, tackling and other skills differ for each player.
-- **Difficulty:** on lower levels, the opponents are slower, mark less closely and control the ball less well. Your own team-mates do not change.
+- **Chance:** each match starts with a new random number. It makes small differences in decisions, kicks and tackles. Code: [the start number](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/main.js#L10), [`rng`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L6).
+- **Player ratings:** pace, passing, shooting, tackling and other skills differ for each player. Code: [`squad`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/data.js#L16-L26).
+- **Difficulty:** on lower levels, the opponents are slower, mark less closely and control the ball less well. Your own team-mates do not change. Code: [`vmax` and `ease`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L27-L28).
 
 ### What is fixed
 
 - **The rules of football**, such as offside and throw-ins.
-- **Set positions** at restarts, for example at corners and in the free-kick wall.
-- **The body movements.** Runs, kicks and dives are recorded or hand-made clips. The rules choose which clip plays and when.
+- **Set positions** at restarts, for example at corners and in the free-kick wall. Code: [`shape`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L21-L29), [`takeRestart`](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L144-L153).
+- **The body movements.** Runs, kicks and dives are recorded or hand-made clips. The rules choose which clip plays and when. Code: [the list of clips](https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/view/players.js#L63-L64).
 
 **The limit:** the players have no long-term plan and do not notice your habits. If you find a trick that works, they do not adapt to it. The numbers in the rules were set by hand and tested with matches between two computer teams.
 
