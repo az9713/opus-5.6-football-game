@@ -85,6 +85,35 @@ On an iPhone, open the address in Safari, then use Share and **Add to Home Scree
 
 **Not in the game:** handball, extra time, assistant referees, video review, injuries, indirect free kicks (offside and back-pass restarts can be shot directly), time limits for keepers and restarts, your own choice of substitute or formation, two-player mode, leagues and careers.
 
+## How the other players think
+
+The match is not scripted: no goal, pass or result is written in advance. The players follow rules, and the match develops from how those rules meet your actions and some chance. The players do not learn, and no AI model runs during the game. Claude wrote the rules when it built the game. They are ordinary code in [`src/sim/ai.js`](src/sim/ai.js).
+
+### What decides the movement
+
+1. **Team plan, 10 times per second.** For each team, the code calculates who can reach the ball first. It gives out jobs: one player goes to the ball or presses its owner, a second player covers, and others mark opponents.
+2. **Position, 60 times per second.** Each player has a home place from the formation, for example 4-3-3. That place moves with the ball, and changes between attack and defence.
+3. **Movement without the ball.** Attackers look at 7 nearby places and choose one with space and a clear line for a pass. Sometimes they run behind the defence, and some runs start too early. That is how offsides happen.
+4. **Decision with the ball, about 3 to 5 times per second.** The player compares a shot, a pass to each team-mate, a cross and 9 dribble directions. Each option gets a score: how much it helps to score a goal, against the risk of losing the ball. If no pass or shot has a better score, the player keeps dribbling.
+5. **The goalkeeper.** The keeper calculates where the shot will arrive, waits for a short reaction time, then moves or dives. At penalties, a computer keeper guesses a side.
+
+**Example:** you run at a defender. One opponent presses you, and a second one covers the way to the goal. If you pass, the jobs change within a tenth of a second.
+
+### Why each match is different
+
+- **You:** the other players react to each move that you make.
+- **Chance:** each match starts with a new random number. It makes small differences in decisions, kicks and tackles.
+- **Player ratings:** pace, passing, shooting, tackling and other skills differ for each player.
+- **Difficulty:** on lower levels, the opponents are slower, mark less closely and control the ball less well. Your own team-mates do not change.
+
+### What is fixed
+
+- **The rules of football**, such as offside and throw-ins.
+- **Set positions** at restarts, for example at corners and in the free-kick wall.
+- **The body movements.** Runs, kicks and dives are recorded or hand-made clips. The rules choose which clip plays and when.
+
+**The limit:** the players have no long-term plan and do not notice your habits. If you find a trick that works, they do not adapt to it. The numbers in the rules were set by hand and tested with matches between two computer teams.
+
 ## Run it on your computer
 
 You need [Node.js](https://nodejs.org) (tested with version 22).
