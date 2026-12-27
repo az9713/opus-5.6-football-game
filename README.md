@@ -36,6 +36,25 @@ This project is not connected with, or approved by, FIFA, EA or the creators of 
 
 A half takes 2, 4, 6 or 10 real minutes. The match clock still goes to 90:00.
 
+### Your first match, step by step
+
+For the first match, choose **You play: Home**, **Amateur**, and **Switch player in defence: Automatic**.
+
+1. **Find your player.** You control the player with the orange ring and the arrow above the head. The card at the bottom left shows the name and the energy bar.
+2. **Know your direction.** In the first half, the Home team attacks to the right. The teams change ends at half-time.
+3. **Take the kick-off.** If the ball is yours, press **Space** to pass. All your free kicks, corners and throw-ins also wait for you. After about 12 seconds, the computer takes them.
+4. **Move.** Use **W A S D** or the arrow keys. Hold **Shift** to sprint. Sprinting uses energy, so release **Shift** when you do not need speed.
+5. **Pass.** Hold a direction towards a team-mate and press **Space**. Hold the key longer to reach a team-mate who is farther away. You then control the player who receives the ball.
+6. **Go forward.** Press **I** for a through ball into the space in front of a team-mate. Near the side line and close to the goal, press **L** to cross the ball to the middle.
+7. **Shoot.** Go near the goal, hold **K** for a short time (about 0.3 seconds), then release it. A longer press makes the shot faster but higher. After about 0.7 seconds, most shots go over the goal. Hold up or down at the same time to aim at a corner of the goal. This is harder for the keeper to reach, but more shots go wide.
+8. **Defend.** Run between the ball and your goal. Press **L** or **U** when you are close to the ball to tackle. The slide tackle (**K**) reaches farther, but it causes more fouls and cards. Do not slide from behind.
+9. **Change player.** The game gives you a better placed player in defence. Press **Q** to change player yourself.
+10. **Pause.** Press **Esc** or **P**. The pause menu shows the statistics and the controls. There you can also substitute your most tired player, up to 5 times.
+
+Your goalkeeper moves automatically. You only choose the dive at a penalty.
+
+**If you lose the ball often:** pass earlier, and do not sprint towards an opponent. **If your passes go to the wrong player:** hold the direction until you release the pass key.
+
 ### Controls
 
 You control the player with the orange ring.
@@ -53,8 +72,9 @@ You control the player with the orange ring.
 | Jockey (hold) | **E** | LT |
 | Camera | **C** | |
 | Replay (when play is stopped) | **R** | |
-| Pause | **Esc** | Start |
-| Sound, commentary | **M**, **V** | |
+| Pause, continue | **Esc** or **P** | Start |
+| All sound on or off | **M** | |
+| Commentary voice on or off | **V** | |
 
 At a penalty, hold left or right to pick the side, then hold and release the shoot key. When you defend, hold left or right to dive that way.
 
@@ -78,6 +98,9 @@ On an iPhone, open the address in Safari, then use Share and **Add to Home Scree
 | Through ball | Through button with the stick |
 | Defend | The buttons become Switch, Slide and Tackle. Tap a player to take over that player |
 | Skip a replay | Tap |
+| Pause | Tap the **II** button |
+| Change the camera | Tap the **View** button |
+| Sound | Use the volume buttons of the phone |
 
 ## Rules
 
