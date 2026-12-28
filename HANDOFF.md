@@ -3,8 +3,8 @@
 
 ## Current state (verified 2026-12-28)
 - The game is finished, public and playable: https://az9713.github.io/opus-5.6-football-game/ (repo: https://github.com/az9713/opus-5.6-football-game, branch `main`, MIT licence).
-- Each push to `main` starts `.github/workflows/pages.yml`: 30 tests, build, then publish of the game, the journey page and the mathematics page only. The run for commit `827048f` passed, and the live game and mathematics pages answered.
-- README.md has a first-match guide, all controls, and "How the other players think": the rules in words, with links to exact code lines. MOVEMENT-MATH.html has the same rules with the formulas (MathJax from a CDN), because the GitHub phone app does not show formulas in README.md. The code links point to commit `aecb88c`. Each of the 66 formulas has a "Why" list below it (90 reasons, with examples calculated from the code). The page says that most numbers were set by hand; do not add reasons from real football without a source. If the rules in src/ change, update both files. Then calculate the examples again. No code in src/ changed after `aecb88c`.
+- Each push to `main` starts `.github/workflows/pages.yml`: 31 tests, build, then publish of the game, the journey page and the mathematics page only. The run for commit `827048f` passed, and the live game and mathematics pages answered.
+- README.md has a first-match guide, all controls, and "How the other players think": the rules in words, with links to exact code lines. MOVEMENT-MATH.html has the same rules with the formulas (MathJax from a CDN), because the GitHub phone app does not show formulas in README.md. The code links point to commit `c07f98f`. Each of the 66 formulas has a "Why" list below it (90 reasons, with examples calculated from the code). The page says that most numbers were set by hand; do not add reasons from real football without a source. If the rules in src/ change, update both files. Then calculate the examples again. No code in src/ changed after `c07f98f`, which made the own team-mates the same on each level (tackles, and decisions of the own keeper with the ball).
 - Decided by the owner: the title stays "Opus 5.6 Football" (the first title was "Full Time 27"). README.md only, no README.html. The two video pictures stay, with credit. No Higgsfield and no paid services.
 - Not in the repo: `raw/` (in .gitignore), because its .blend files contain a path from the build computer. It exists only on the build computer.
 
@@ -23,7 +23,7 @@
 
 ## Run and check
 - `npm start` (port 5270). `npm run phone` builds and serves on the local network. Windows must allow Node.js through the firewall for a Public network.
-- `npm test` (18 rule tests, 12 control tests). `npm run matches` (AI v AI averages). `node tests/play.mjs <0.45|0.75|1|1.3> <matches>` (scripted player per difficulty).
+- `npm test` (18 rule tests, 13 control tests). `npm run matches` (AI v AI averages). `node tests/play.mjs <0.45|0.75|1|1.3> <matches>` (scripted player per difficulty).
 - Browser: `?test` exposes window.G (m, view, pose, run, paused). `?test&auto&me=0&time=rain&a=3&b=5&half=4&win=pens&seed=6` skips the menu. `?phone` forces touch controls. `?lite=1` or `?lite=0` sets the light graphics.
 - Before a push: search the files for names, computer paths and device models. The owner wants no personal details in the docs.
 
