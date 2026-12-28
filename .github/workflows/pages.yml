@@ -1,4 +1,4 @@
-# Tests and builds the game, then publishes only the game and the development journey.
+# Tests and builds the game, then publishes only the game, the development journey and the mathematics page.
 name: Publish the game
 on:
   push:
@@ -23,7 +23,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: cp DEVELOPMENT-JOURNEY.html dist/
+      - run: cp DEVELOPMENT-JOURNEY.html MOVEMENT-MATH.html dist/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
