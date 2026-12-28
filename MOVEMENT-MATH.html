@@ -5,6 +5,7 @@ h1,h2,h3{color:#e2e8f0;line-height:1.2;text-wrap:balance}h1{font-size:clamp(32px
 p{margin:0 0 16px}a{color:#2dd4bf}strong{color:#e2e8f0}code{background:#1e293b;color:#fdba74;padding:1px 6px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere}li{margin-bottom:8px}
 .lead{font-size:20px;color:#e2e8f0}nav ul{columns:2;column-gap:34px;padding-left:22px;font-size:16px}
 .m{background:#1e293b;color:#e2e8f0;border-radius:8px;padding:4px 14px;margin:0 0 16px;overflow-x:auto}.m b{color:#fb923c}.m mjx-container[display=true]{margin:.6em 0!important}
+.why{list-style:none;border-left:3px solid #2dd4bf;padding:2px 0 2px 16px;margin:0 0 24px;font-size:16px;line-height:1.6}.why:before{content:"Why";display:block;color:#2dd4bf;font-weight:600}.why li{margin:0 0 10px}.why b{color:#e2e8f0}
 .t{margin:18px 0 26px}table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.5}th{color:#94a3b8;font-weight:600;text-align:left}td,th{padding:9px 14px 9px 0;border-bottom:1px solid #334155;vertical-align:top}td:first-child{color:#e2e8f0;width:34%}
 @media(max-width:640px){nav ul{columns:1}h2{font-size:24px}.m{padding:4px 10px;font-size:15px}table,tbody,tr,td{display:block;width:100%}thead{display:none}td:first-child{width:100%;border:0;padding:10px 0 0}td{padding:2px 0 10px}}
 </style>
@@ -12,13 +13,13 @@ p{margin:0 0 16px}a{color:#2dd4bf}strong{color:#e2e8f0}code{background:#1e293b;c
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4.0.0/tex-chtml.js"></script>
 </head><body><main>
 <h1>The mathematics of the moves</h1>
-<p class="lead">How the players and the ball in Opus 5.6 Football move: the rules in words, the formulas, and links to the code.</p>
+<p class="lead">How the players and the ball in Opus 5.6 Football move: the rules in words, the formulas, the reason for each formula, and links to the code.</p>
 <p><a href="https://az9713.github.io/opus-5.6-football-game/">Play the game</a> · <a href="https://github.com/az9713/opus-5.6-football-game">Code and player guide</a></p>
 <nav><ul><li><a href="#what-decides-the-movement">What decides the movement</a></li><li><a href="#team-plan">1. Team plan, 10 times per second</a></li><li><a href="#position">2. Position, 60 times per second</a></li><li><a href="#without-the-ball">3. Movement without the ball</a></li><li><a href="#with-the-ball">4. Decision with the ball, about 3 to 5 times per second</a></li><li><a href="#goalkeeper">5. The goalkeeper</a></li><li><a href="#running">Running</a></li><li><a href="#body">The body on the screen</a></li><li><a href="#how-the-ball-moves">How the ball moves</a></li><li><a href="#why-each-match-is-different">Why each match is different</a></li><li><a href="#what-is-fixed">What is fixed</a></li></ul></nav>
 <p>The match is not scripted: no goal, pass or result is written in advance. The players follow rules, and the match develops from how those rules meet your actions and some chance. The players do not learn, and no AI model runs during the game. Claude wrote the rules when it built the game. They are ordinary code in <a href="https://github.com/az9713/opus-5.6-football-game/blob/main/src/sim/ai.js"><code>src/sim/ai.js</code></a>.</p>
 <h2 id="what-decides-the-movement">What decides the movement</h2>
-<p>Each rule below has three parts: the words, the mathematics and a link to the code. The mathematics uses these symbols:</p>
-<table>
+<p>Each rule below has four parts: the words, the mathematics, the reasons and a link to the code. The mathematics uses these symbols:</p>
+<div class="t"><table>
 <thead>
 <tr>
 <th>Symbol</th>
@@ -76,106 +77,256 @@ p{margin:0 0 16px}a{color:#2dd4bf}strong{color:#e2e8f0}code{background:#1e293b;c
 </tbody>
 </table></div>
 <p>The scores and "chances" in rules 3 and 4 are values that the rules compare. They are not measured from real football.</p>
+<p><strong>The reasons.</strong> After each formula, a list with the title "Why" gives the purpose of each part. The examples in it are calculated from the formulas. The form of a formula usually comes from geometry, movement or probability.</p>
+<p><strong>The numbers.</strong> Most numbers, for example 0.35 or 1.15, are not measurements from real football. Claude set them by hand and tested them with matches between two computer teams. The exceptions are the sizes of the pitch and the goal, gravity, the offside law, and the step lengths of the recorded clips. The reasons describe what each number does in the finished code. There is no separate record of why each number was chosen.</p>
+<ul class="why">
+<li><b>\(f = s\,x\)</b>: The teams attack in opposite directions. Multiplication by \(s\) turns the pitch around, so one set of rules is correct for both teams.</li>
+<li><b>\(\Delta t\)</b>: Each step has the same length, so the players move in the same way on a fast and on a slow computer.</li>
+<li><b>\(U\)</b>: Without chance, the same situation always gives the same action, and you can learn it by heart.</li>
+<li><b>\(E\)</b>: The \(\max\) keeps \(E = 0\) at Professional and above, so this help exists only on the two lower levels. \(E\) is 0.825 at Amateur and 0.375 at Semi-pro.</li>
+<li><b>\(\mathrm{clamp}\)</b>: A straight-line formula can give impossible values far from the normal range. The two limits prevent them.</li>
+<li><b>\(S\)</b>: The polynomial \(3u^2 - 2u^3\) is 0 at \(u = 0\) and 1 at \(u = 1\), and it is flat at both ends. A small movement of a player therefore never makes a score jump.</li>
+</ul>
 <h3 id="team-plan">1. Team plan, 10 times per second</h3>
 <p>For each team, the code calculates who can reach the ball first. It gives out jobs: one player goes to the ball or presses its owner, a second player covers, and others mark opponents. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L39-L49"><code>team</code></a>, <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L87-L93"><code>press</code></a>.</p>
 <p><strong>Time to reach a place</strong> \(\mathbf q\), in seconds (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L5"><code>eta</code></a>):</p>
 <div class="m">\[T(\mathbf q) = 0.22 + \frac{\max(0,\ |\mathbf p + 0.25\,\mathbf v - \mathbf q| - 0.45)}{0.95\,v_{\max}} + T_{\text{busy}}\]</div>
 <p>\(v_{\max}\) is the top speed (see "Running" below). \(T_{\text{busy}}\) is the time that is left in a kick, a tackle or another action. The player with the smallest \(T\) gets the job.</p>
+<ul class="why">
+<li><b>\(T(\mathbf q)\)</b>: Time is distance divided by speed, plus the time before the player can start. The place \(\mathbf p + 0.25\,\mathbf v\) is where the player will be after 0.25 s, so a player who already runs the correct way gets a shorter time. The 0.45 m is subtracted because a foot reaches the ball before the body does. The \(\max\) prevents a negative distance. The 0.22 s is a fixed reaction time. The factor 0.95 makes the estimate a little slower, because the formula has no part for speeding up. Example: a rested player with pace 80 stands 10 m away and needs 1.51 s.</li>
+</ul>
 <p><strong>Target of each job.</strong> \(\mathbf o\) and \(\mathbf v_o\) are the place and velocity of the opponent. \(\hat{\mathbf g}\) is the direction from that opponent to the goal that the team defends, and \(D_g\) is the distance to that goal. If the ball is loose, the cover player uses the place where that player can reach the ball.</p>
 <div class="m"><b>Press</b>\[\mathbf p^{*} = \mathbf o + 0.35\,\mathbf v_o + c\,\hat{\mathbf g}\]<b>Cover</b>\[\mathbf p^{*} = \mathbf o + \mathrm{clamp}(5/D_g,\ 0,\ 0.6)\,D_g\,\hat{\mathbf g}\]<b>Mark</b>\[\mathbf p^{*} = (1-w)\,\mathbf h + w\,(\mathbf o + 0.3\,\mathbf v_o + m\,\hat{\mathbf g})\]</div>
 <p>For press, \(c = 1.15\) m if the player is between the opponent and the goal and nearer than 3 m, or 0.2 m if not. For mark, \(\mathbf h\) is the home place from rule 2. The gap \(m\) and the weight \(w\) depend on how deep the marking player is:</p>
 <div class="m">\[\beta = S(-f;\ 5,\ 38)\]\[m = 1.4 + 3(1-\beta) + 3E\]\[w = (0.35 + 0.55\,\beta)(1 - 0.6E)\]</div>
 <p>Near their own goal, players mark more tightly. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L87-L89"><code>press</code></a>, <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L64">cover</a>, <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L66">mark</a>.</p>
+<ul class="why">
+<li><b>Press</b>: The opponent moves while the player runs, so the target is the place of the opponent 0.35 s later. At 7 m/s, that is 2.45 m ahead. The part \(c\,\hat{\mathbf g}\) puts the player on the side of the goal, in the way of the opponent. At 1.15 m, the ball is usually near enough for a tackle, which the code permits at less than 1.35 m. A player who is behind the opponent uses 0.2 m, and so runs almost straight at the opponent.</li>
+<li><b>Cover</b>: The product is the smaller of 5 m and \(0.6\,D_g\). The second player stands on the line to the goal, 5 m behind the opponent, and is there if the first player is beaten. Nearer than 8.3 m to the goal, 5 m is too much, so the player stands at 60% of the way.</li>
+<li><b>Mark</b>: This is a weighted average of two places. With \(w = 0\), the player only keeps the formation. With \(w = 1\), the player only follows the opponent. A value between them does some of both. The parts with \(\mathbf v_o\) and \(\hat{\mathbf g}\) have the same purpose as for press.</li>
+<li><b>\(\beta\)</b>: This number tells how dangerous the area is: 0 up to 5 m inside the own half, and 1 from 38 m inside it. \(S\) makes the change gradual.</li>
+<li><b>\(m\)</b>: Far from the own goal, a gap of 4.4 m protects against a run behind the defence. Near the goal, a free shot is the larger danger, so the gap decreases to 1.4 m. The part \(3E\) adds 2.5 m at Amateur, which gives you more space.</li>
+<li><b>\(w\)</b>: The weight increases from 0.35 to 0.90 near the goal. It never reaches 1, so an opponent cannot pull a defender completely out of the formation. At Amateur, the last factor reduces the weight to about half (0.505).</li>
+</ul>
 <h3 id="position">2. Position, 60 times per second</h3>
 <p>Each player has a home place from the formation, for example 4-3-3. That place moves with the ball, and changes between attack and defence. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L19-L37"><code>shape</code></a>, <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L51-L70"><code>players</code></a>.</p>
 <p>\(F_x\) and \(F_z\) are the formation numbers of the player, from −1 to 1 (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/data.js#L2-L6"><code>FORM</code></a>). \(b_f\) is the distance of the ball up the pitch, and \(b_z\) is its place across the pitch. The home place \(\mathbf h\) is:</p>
 <div class="m"><b>Attack</b>\[f = 0.62\,b_f + 27F_x + 5\]\[z = 0.84\,s\,W F_z + 0.16\,b_z\]<b>Defence</b>\[f = 0.56\,b_f + 23F_x - 9\]\[z = 0.60\,s\,W F_z + 0.34\,b_z\]</div>
+<ul class="why">
+<li><b>Attack, \(f\)</b>: The part \(0.62\,b_f\) makes the team follow the ball, but only 62% of the distance, so some players always stay behind the ball. The part \(27F_x\) spreads the lines: in a 4-3-3, the striker is about 35 m in front of the centre-backs. The 5 m moves the whole team forward.</li>
+<li><b>Attack, \(z\)</b>: A wide team makes the defenders cover more grass, so \(F_z\) gets the large factor 0.84. The part \(0.16\,b_z\) moves the players a little to the side of the ball, to make passes shorter. The sign \(s\) keeps a left-back on the left in both directions of attack.</li>
+<li><b>Defence, \(f\)</b>: The factor 23 is smaller than 27, so the lines are nearer to each other: about 29 m, not 35 m. The −9 m moves the team back, between the ball and its own goal.</li>
+<li><b>Defence, \(z\)</b>: A narrow team leaves smaller gaps, so the width factor decreases from 0.84 to 0.60. The factor for the ball increases from 0.16 to 0.34, because the space near the ball is the most dangerous.</li>
+</ul>
 <p>Then the code applies limits. For example, a defender stays at \(f \le \max(-6,\ b_f - 6)\) in attack and at \(f \le \min(b_f - 3,\ 4)\) in defence. In attack, a full-back on the side of the ball goes 9 m further up if \(b_f \gt -10\).</p>
 <p>The keeper stands on the line from the centre of the goal to the ball. If the ball is \(D\) metres from the goal, the keeper stands \(\mathrm{clamp}(0.11D,\ 0.7,\ 11)\) metres out, and not more than 5 m to the side.</p>
+<ul class="why">
+<li><b>Limits for defenders</b>: In attack, the defenders stay at least 6 m behind the ball, to be ready if the team loses it. In defence, they stay at least 3 m on the goal side of the ball.</li>
+<li><b>Full-back, 9 m</b>: The full-back runs up on the side of the ball and gives the team one more player there. The condition \(b_f \gt -10\) prevents this run when the ball is deep in the own half.</li>
+<li><b>Keeper, \(0.11D\)</b>: The line from the ball to the centre of the goal leaves about the same space on each side. For a far ball, the keeper comes out to reach passes behind the defence. For a near ball, the keeper goes back, because a shot gives less time. At \(D = 40\) m, the keeper stands 4.4 m out.</li>
+</ul>
 <h3 id="without-the-ball">3. Movement without the ball</h3>
 <p>Attackers look at 7 nearby places and choose one with space and a clear line for a pass. Sometimes they run behind the defence, and some runs start too early. That is how offsides happen. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L94-L102"><code>support</code></a>.</p>
 <p>The 7 places are the home place and 6 places around it, 4.5 to 7.5 m away. The player chooses the place with the highest score:</p>
 <div class="m">\[\text{score} = 0.6\,P_{\text{lane}} + \frac{n}{9} + 0.12\,[\text{home place}]\]\[n = \min(9,\ d_{\text{opponent}},\ 0.7\,d_{\text{team-mate}})\]</div>
 <p>\(P_{\text{lane}}\) is the chance that a pass arrives (rule 4). The two \(d\) values are the distances from the place to the nearest opponent and to the nearest team-mate. A part in square brackets counts only if it is true. The player chooses again after \(0.45 + 0.4U\) seconds.</p>
+<ul class="why">
+<li><b>\(\text{score}\)</b>: A useful place has two qualities: a pass can arrive, and there is time to use the ball. The score adds them. Space can give 1 point and the pass line 0.6 points, so space is more important. The bonus of 0.12 keeps the player at home when no other place is clearly better.</li>
+<li><b>\(n\)</b>: The nearest player decides how much space there is, so the formula uses the minimum. More than 9 m gives no more points, because the player then has sufficient time. The factor 0.7 makes a team-mate count as if nearer. Team-mates therefore spread out until they are about 13 m apart.</li>
+<li><b>\(0.45 + 0.4U\)</b>: The random part prevents that all the players change direction at the same moment.</li>
+</ul>
 <p>The offside line and the limit for an attacker are:</p>
 <div class="m">\[f_{\text{line}} = \max(f_{\text{second-last opponent}},\ b_f,\ 0)\]\[f \le f_{\text{line}} - 0.5 + 1.7\,[U &gt; 0.72]\]</div>
 <p>In about 28% of the choices, the limit is therefore 1.2 m past the offside line. Those are the runs that start too early. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L35"><code>offLine</code></a>.</p>
+<ul class="why">
+<li><b>\(f_{\text{line}}\)</b>: This is the offside law as a formula. A player is offside only if in front of the second-last opponent, in front of the ball, and in the other half. The player must pass all three limits, so the largest one is the line.</li>
+<li><b>\(f\)</b>: The 0.5 m keeps a safe distance from the line. The part with \(U \gt 0.72\) is a deliberate mistake: it is true in 28% of the choices and adds 1.7 m. Without a mistake of this type, computer attackers would almost always wait onside. In 16 test matches there were 2.6 offsides per match.</li>
+</ul>
 <h3 id="with-the-ball">4. Decision with the ball, about 3 to 5 times per second</h3>
 <p>The player compares a shot, a pass to each team-mate, a cross and 9 dribble directions. Each option gets a score: how much it helps to score a goal, against the risk of losing the ball. If no pass or shot has a better score, the player keeps dribbling. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L112-L124"><code>carry</code></a>, <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L104-L110"><code>options</code></a>, <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L7-L11">chance of a goal, <code>xg</code></a>, <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L12-L16">chance that a pass arrives, <code>lane</code></a>.</p>
 <p><strong>Value of a place.</strong> \(D\) is a distance to the goal in which the sideways part counts 1.1 times (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L6"><code>threat</code></a>):</p>
 <div class="m">\[V(f, z) = 0.004 + A\left(0.055\,e^{-D/20} + 0.24\,e^{-D/7.5}\right)\]</div>
 <div class="m">\[D = \sqrt{(L-f)^2 + (1.1z)^2}\]\[A = \mathrm{clamp}\left(1 - \frac{0.35\,|z|}{L - f + 4},\ 0.15,\ 1\right)\]</div>
+<ul class="why">
+<li><b>\(V\)</b>: A place nearer to the goal is worth more, and the value increases fastest close to the goal. One exponential cannot do both jobs. The slow one (20 m) makes each step forward useful, also far away. The fast one (7.5 m) makes the penalty area special. The 0.004 gives the ball a small value everywhere. In front of the goal, \(V\) is 0.153 at 6 m, 0.041 at 20 m and 0.009 at 50 m.</li>
+<li><b>\(D\)</b>: This is the theorem of Pythagoras. The factor 1.1 makes a sideways metre count more, because a place at the side is worse than a place in the centre.</li>
+<li><b>\(A\)</b>: From the side, the goal looks narrow. The fraction \(|z|/(L-f+4)\) is large when the player is wide and near the goal line, and then \(A\) is small. The 4 m prevents a division by zero on the goal line. The limit 0.15 leaves some value, because a cross is still possible. Example: 6 m from the goal line, \(V\) is 0.153 in the centre and 0.013 at 20 m to the side.</li>
+</ul>
 <p><strong>Chance that a pass arrives.</strong> For each opponent, \(a\) is the distance along the pass to the point nearest to that opponent. \(r\) is the distance from the opponent to that point. The most dangerous opponent decides:</p>
 <div class="m">\[P_{\text{lane}} = \min_{\text{opponents}} S\left(r - 0.7 - 5.2\,\max\left(0,\ \tfrac{a}{13} - 0.18\right);\ -2.2,\ 1.6\right)\]</div>
 <p>The value 5.2 becomes 80% of that for an opponent beside the receiver (the last 3% of the pass). A high ball uses other numbers, and only opponents near its end count.</p>
+<ul class="why">
+<li><b>\(P_{\text{lane}}\)</b>: This is a race between the ball and the opponent. The ball needs \(a/13\) seconds to reach the nearest point, at 13 m/s. The opponent reacts after 0.18 s and then runs at 5.2 m/s. The body itself covers 0.7 m. If \(r\) is larger than this reach, the ball passes first. Example: at \(a = 10\) m the reach is 3.8 m, and at \(a = 20\) m it is 7.8 m, so long passes are more dangerous. The real result is not certain, so \(S\) gives a gradual change from 0 to 1. The minimum is used because one opponent is sufficient to stop the pass.</li>
+</ul>
 <p><strong>Score of a pass</strong> over the distance \(d\). \(O\) shows how free the receiver is, and \(d_{\text{opp}}\) is the distance from the receiver to the nearest opponent. \(\rho\) is the cost of a lost ball, which is highest near the player's own goal:</p>
 <div class="m">\[\text{score} = q\,V_{\text{receiver}}\,(0.65 + 0.6\,O) - (1-q)\,\rho\]</div>
 <div class="m">\[q = P_{\text{lane}}(1 - 0.004d)\]\[O = S(d_{\text{opp}};\ 1,\ 7)\]\[\rho = 0.011 + 0.05\,e^{-(f+L)/14}\]</div>
 <p>A pass to the keeper gets half the value. High balls and through balls use the same form with other numbers.</p>
+<ul class="why">
+<li><b>\(\text{score}\)</b>: This is an expected value: the chance of success times the gain, minus the chance of failure times the loss. It lets the player compare a safe pass of small value with a risky pass of large value. The factor \(0.65 + 0.6O\) goes from 0.65 for a marked receiver to 1.25 for a free one, because a free receiver can use the place better.</li>
+<li><b>\(q\)</b>: A long pass gives more time for mistakes. The chance therefore decreases by 0.4% for each metre, which is 12% at 30 m.</li>
+<li><b>\(O\)</b>: An opponent at 1 m gives the receiver no time, so \(O = 0\). At 7 m or more, the receiver is free, so \(O = 1\).</li>
+<li><b>\(\rho\)</b>: A ball lost near the own goal gives the opponent a short way to score. The cost is 0.061 at the own goal line and 0.012 at the halfway line, which is 5 times less. The exponential makes the cost decrease quickly in the first 14 m.</li>
+<li><b>Half value for the keeper</b>: The keeper is a safe receiver but cannot attack. Half the value makes this pass a last choice.</li>
+</ul>
 <p><strong>Chance of a goal from a shot.</strong> \(\alpha\) is the angle of the goal mouth in radians, seen from the ball. \(k\) is the number of opponents in the line of the shot, without the keeper:</p>
 <div class="m">\[x_G = 0.8\left(1 - e^{-1.1\,\alpha^{1.9}}\right) \cdot 0.62^{k} \cdot (1 - 0.3P)\]</div>
 <div class="m">\[\alpha = \left|\arctan\frac{z+G}{L-f} - \arctan\frac{z-G}{L-f}\right|\]\[P = \mathrm{clamp}\left(\frac{3.2 - d_{\text{opp}}}{3},\ 0,\ 1\right)\]</div>
 <p>\(P\) is the pressure from the nearest opponent. If the keeper is far out of the goal and the ball is past the keeper, the first part doubles, up to 0.95.</p>
+<ul class="why">
+<li><b>\(x_G\)</b>: The first part is 0 when the goal has no visible width. It increases with \(\alpha\) and stays below 0.8, because no shot is certain. The power 1.9 makes the chance decrease quickly for narrow angles. Each opponent in the way leaves 62% of the chance, so two leave 38%. Full pressure removes 30%. In the centre without opponents, the formula gives 0.58 at 6 m, 0.30 at 11 m and 0.08 at 25 m. <strong>Limit:</strong> teams score about three times the sum of their \(x_G\) values, and the cause is not known. Use \(x_G\) to compare shots, not to predict goals.</li>
+<li><b>\(\alpha\)</b>: Each arctangent is the direction to one post, and their difference is the visible width of the goal. One number therefore describes both the distance and the side angle. At 11 m in the centre, it is 0.64 rad (about 37°).</li>
+<li><b>\(P\)</b>: An opponent farther than 3.2 m does not disturb the player, so \(P = 0\). At 0.2 m, the opponent touches the player, so \(P = 1\). Between them, the pressure changes in a straight line.</li>
+</ul>
 <p><strong>The other scores:</strong></p>
 <div class="m"><b>Shot</b>, less than 31 m from the goal and with \(x_G \gt 0.035\)\[1.05\,x_G + 0.006\]<b>Cross</b>, less than 22 m from the goal line and with \(|z| \gt 11\)\[0.018 + 0.05\,O\]<b>Dribble</b>\[1.02\,c\,V - 0.016\,(1-c)\]\[c = S(n;\ 0.8,\ 5.5)\]</div>
 <p>For a dribble, \(V\) is the value of the place 6 m ahead, and \(n\) is the space around the way to it. The 9 directions are 0.55 rad (about 32°) apart.</p>
+<ul class="why">
+<li><b>Shot</b>: \(x_G\) is already a chance of a goal, so it needs almost no change. The factor 1.05 and the 0.006 make the player choose the shot if a pass is about equal. The two conditions remove shots that have almost no chance.</li>
+<li><b>Cross</b>: A cross flies above most opponents, so the pass line is not in the formula. The score depends only on how free the target player is, from 0.018 to 0.068.</li>
+<li><b>Dribble</b>: This is the same expected value as for a pass: gain times chance, minus loss times risk. \(V\) is the value of the place that the player reaches. The 1.02 is a small preference to keep the ball.</li>
+<li><b>\(c\)</b>: This is the chance to keep the ball. With 0.8 m of space or less, the opponent can reach the ball, so \(c = 0\). With 5.5 m, the way is free, so \(c = 1\).</li>
+<li><b>6 m ahead</b>: This is about one second of running, so the player judges a place that is soon reached.</li>
+<li><b>9 directions</b>: They cover 126° to each side. The player can go forwards, sideways and partly back, but not straight back.</li>
+</ul>
 <p><strong>Choice.</strong> A random factor changes the score of each shot, pass and cross. A lower difficulty makes it larger:</p>
 <div class="m">\[\text{score} \leftarrow \text{score} \cdot \left[1 + (U_1 + U_2 - 1)\,(0.35 + 0.3(1-\delta))\right]\]</div>
 <p>The player kicks if the best score is more than 1.02 times the best dribble score. In the first 0.5 s with the ball, it must be more than 1.35 times. A pass gets a bonus of 0.004 under high pressure, and 0.004 after 2.2 s with the ball. Two exceptions come first: a player in trouble can kick the ball out of play or far up the pitch.</p>
+<ul class="why">
+<li><b>\(\text{score}\)</b>: Without this factor, each player always finds the best option, and the match looks mechanical. \(U_1 + U_2 - 1\) is from −1 to 1, and values near 0 are more frequent, so large mistakes are rare. The largest change is 35% at Professional, 51.5% at Amateur and 26% at World class. Lower levels therefore choose a worse option more often.</li>
+<li><b>1.02 and 1.35</b>: A kick cannot be taken back, so it must be better than the dribble, not only equal. The larger value at the start prevents that the player kicks the ball away immediately after each pass.</li>
+<li><b>Bonus of 0.004</b>: Under pressure, or after a long time with the ball, a loss is more probable than the scores show. The bonus makes the pass a little earlier.</li>
+</ul>
 <h3 id="goalkeeper">5. The goalkeeper</h3>
 <p>The keeper calculates where the shot will arrive, waits for a short reaction time, then moves or dives. At penalties, a computer keeper guesses a side. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ai.js#L133-L140"><code>keeperShot</code></a>.</p>
 <p>The reaction time in seconds depends on the keeper rating \(g\). The last part is only for the keeper of the computer team:</p>
 <div class="m">\[t_{\text{react}} = 0.17 + 0.004\,(100 - g) + 0.08\,(1-\delta)\]</div>
+<ul class="why">
+<li><b>\(t_{\text{react}}\)</b>: A person needs time to see the shot before moving. A keeper with rating 100 needs 0.17 s, and each missing point adds 0.004 s. A rating of 80 therefore gives 0.25 s. The last part adds 0.044 s at Amateur and removes 0.024 s at World class. A longer time leaves less time for the dive.</li>
+</ul>
 <p>At a penalty, or for a shot with \(x_G \gt 0.7\), it is 0.05 s. The keeper then calculates when and where the ball will pass, on a straight line, without the curl:</p>
 <div class="m">\[t_c = \frac{x_k + 0.1s - x_b}{v_{b,x}}\]\[z_c = z_b + v_{b,z}\,t_c\]\[n = \max(0,\ |z_c - z_k| - 1.35)\]</div>
 <p>\(n\) is the distance that the arms cannot cover. If the ball will pass less than 0.7 m away, the keeper only steps across. If not, the keeper dives when \(n \gt 1\) or \(t_c \lt \max(0.42,\ n/4 + 0.1)\). The speed of the dive is:</p>
 <div class="m">\[v_{\text{dive}} = \mathrm{clamp}\left(\frac{n}{\mathrm{clamp}(t_c,\ 0.12,\ 0.55)} + 0.5,\ \ 0.5,\ \ 4.4 + 0.012g\right)\]</div>
 <p>A ball higher than 1.05 m gets a high dive. At penalties, a computer keeper chooses the correct side with a chance of 0.46.</p>
+<ul class="why">
+<li><b>\(t_c\)</b>: Time is distance divided by speed. Only the \(x\) part of the speed counts, because it is the part towards the goal. The 0.1 m puts the meeting point a little in front of the keeper.</li>
+<li><b>\(z_c\)</b>: This is the place now, plus speed times time. The curl is left out, so a curled shot can arrive away from the place that the keeper expects.</li>
+<li><b>\(n\)</b>: The arms cover 1.35 m without a dive, so only the rest of the distance needs one. The \(\max\) prevents a negative distance.</li>
+<li><b>\(v_{\text{dive}}\)</b>: The necessary speed is distance divided by time, plus 0.5 m/s as a margin. The time is at least 0.12 s, because a very small number would give an impossible speed. It is at most 0.55 s, because the dive has its full speed for only 0.55 s. The last limit is what the body can do: 5.4 m/s for a rating of 80. A shot into the corner can therefore be too good for the keeper.</li>
+<li><b>0.05 s at a penalty</b>: The keeper chooses a side in advance and does not wait. The code gives each penalty an \(x_G\) of 0.76, so the test \(x_G \gt 0.7\) also finds penalties during the match.</li>
+<li><b>When to dive</b>: The arms need 0.42 s to stretch completely, so a dive must not start later than that. The part \(n/4 + 0.1\) is the time to move \(n\) metres at 4 m/s, plus 0.1 s.</li>
+<li><b>0.46</b>: A free choice between two sides is correct in half of the cases. The value is a little lower, so a penalty favours the player who shoots.</li>
+</ul>
 <p>If the hands reach the ball, the chance of a save depends on the ball speed \(v\) in m/s. \(q\) is 1 if the shot was less than 0.4 s ago, and 0 if not. The last part is again only for the computer team (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L191-L197"><code>save</code></a>):</p>
 <div class="m">\[P_{\text{save}} = \mathrm{clamp}(h,\ 0.3,\ 0.97)\]\[h = 1.08 + 0.006\,(g-80) - 0.018\,\max(0,\ v-17) - 0.12\,q + 0.06\,(\delta-1)\]</div>
+<ul class="why">
+<li><b>\(P_{\text{save}}\)</b>: The limits keep some chance in each shot. A keeper never saves more than 97% and never less than 30% of the balls that the hands reach.</li>
+<li><b>\(h\)</b>: A slow ball is almost always saved. Above 17 m/s, each extra m/s removes 1.8 points from the percentage, because the hands have less time. A keeper with a rating of 80 saves 94% at 25 m/s and 85% at 30 m/s. A shot from near gives no time to prepare, so \(q\) removes 12 points. One rating point changes the chance by 0.6 points.</li>
+</ul>
 <p>To move a player, these rules choose only a target place and a speed. Two other parts turn that into movement:</p>
 <h3 id="running">Running</h3>
 <p>The player speeds up, slows down and turns within limits, and players cannot overlap. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L56-L73"><code>move</code></a>. The full order of one step, 60 times per second, is in <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L39-L53"><code>step</code></a>.</p>
 <p><strong>Top speed</strong> in m/s, from the pace rating and the stamina \(\sigma\) (0.3 to 1). The factor \(k_\delta\) is 1 for your team (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L27"><code>vmax</code></a>):</p>
 <div class="m">\[v_{\max} = \big(6.7 + 0.055\,(\text{pace} - 60)\big)\,(0.86 + 0.14\,\sigma)\,k_\delta\]\[k_\delta = 0.94 + 0.045\,\delta - 0.1E\]</div>
+<ul class="why">
+<li><b>\(v_{\max}\)</b>: The first part is a straight line: 6.7 m/s at pace 60, and 0.055 m/s more for each point. Pace 80 gives 7.8 m/s. The second part makes tired players slower. It goes from 1 when rested to 0.90 at the lowest stamina, so a tired player is still useful.</li>
+<li><b>\(k_\delta\)</b>: The computer team gets slower legs on lower levels, so you can run past a defender more easily. The factor is 0.878 at Amateur, 0.936 at Semi-pro, 0.985 at Professional and 0.9985 at World class. The computer team therefore never gets a higher top speed than your team for the same ratings.</li>
+</ul>
 <p><strong>Speeding up, slowing down and changing direction.</strong> \(d\) is the distance to the target, and \(v_{\text{rule}}\) is the speed that the rule chose. The part \(3d\) slows the player near the target:</p>
 <div class="m">\[\mathbf u = \min(v_{\text{rule}},\ v_{\max},\ 3d)\ \frac{\mathbf p^{*} - \mathbf p}{d}\]</div>
 <div class="m">\[\mathbf v \leftarrow \mathbf v + (\mathbf u - \mathbf v)\,\min\left(1,\ \frac{a\,\Delta t}{|\mathbf u - \mathbf v|}\right)\]\[\mathbf p \leftarrow \mathbf p + \mathbf v\,\Delta t\]</div>
 <p>The limit \(a\) is 11.5 m/s², or 9.5 m/s² with the ball. During a kick or a tackle it is 7 m/s², and the wanted speed is 45%, or 0 in actions such as a throw-in. A slide and a dive have their own speeds. A slide has \(7.6\,(1 - 0.9t)\) m/s for 0.55 s.</p>
+<ul class="why">
+<li><b>\(\mathbf u\)</b>: The fraction is an arrow of length 1 towards the target, and the minimum gives its speed. Each of the three limits can apply: the plan, the body or the distance. With \(3d\), a player with a top speed of 7.8 m/s starts to slow down 2.6 m before the target. Without this limit, the player runs past the target and turns back again and again.</li>
+<li><b>\(\mathbf v\)</b>: A body cannot change its speed at once. The change points from the present velocity to the wanted one, and one step permits at most \(a\,\Delta t = 0.19\) m/s. A start from rest to 7.8 m/s takes about 0.7 s. The same limit makes a sharp turn cost time, because the direction is part of the velocity. The \(\min\) with 1 prevents that the player goes past the wanted velocity.</li>
+<li><b>\(\mathbf p\)</b>: This is the definition of velocity: the new place is the old place plus velocity times time. With 60 steps per second, the short straight lines look like a curve.</li>
+</ul>
 <p><strong>Turning the body.</strong> \(\theta\) is the direction in which the player faces. The difference is always the shorter way around:</p>
 <div class="m">\[\theta \leftarrow \theta + \mathrm{clamp}(\theta^{*} - \theta,\ -\omega\,\Delta t,\ \omega\,\Delta t)\]\[\omega = 10 \text{ rad/s, or } 7.5 \text{ rad/s with the ball}\]</div>
+<ul class="why">
+<li><b>\(\theta\)</b>: The body turns towards the wanted direction, but not faster than \(\omega\). One step permits 9.5°. The \(\mathrm{clamp}\) also stops the turn exactly at the wanted direction.</li>
+<li><b>\(\omega\)</b>: A half turn takes 0.31 s without the ball and 0.42 s with it. The ball must stay at the feet, so its owner turns more slowly, and a defender gets a chance.</li>
+</ul>
 <p><strong>No overlap.</strong> If two players are \(d \lt 0.62\) m apart, each one moves \((0.62 - d)/2\) away from the other.</p>
+<ul class="why">
+<li><b>\((0.62 - d)/2\)</b>: The two movements together are \(0.62 - d\), so the distance is exactly 0.62 m after them. Each player moves half, so neither player has an advantage.</li>
+</ul>
 <h3 id="body">The body on the screen</h3>
 <p>The drawing code mixes the walk, jog, run and sprint clips to match the speed. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/view/players.js#L43-L61"><code>players.js</code></a>.</p>
 <p><strong>Which clips.</strong> \(v\) is the speed of the player, smoothed over a short time. The clips have the speeds \(v_i\) = 1.25 (walk), 2.8 (jog), 3.8 (run) and 6.4 m/s (sprint) in this calculation. Between two of them, the weight of the faster clip is:</p>
 <div class="m">\[k = \mathrm{clamp}\left(\frac{v - v_i}{v_{i+1} - v_i},\ 0,\ 1\right)\]</div>
+<ul class="why">
+<li><b>\(k\)</b>: This is the position of \(v\) between two clip speeds: 0 at the slower one, 1 at the faster one. At 5.1 m/s, exactly between 3.8 and 6.4 m/s, each clip counts for half. The movement therefore changes gradually from a jog to a sprint.</li>
+</ul>
 <p><strong>Mixing two poses.</strong> Each joint rotation is a quaternion \(\mathbf q\), four numbers that describe a rotation in 3D. The sign is chosen so that the joint turns the shorter way (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/view/players.js#L66"><code>nl</code></a>):</p>
 <div class="m">\[\mathbf q = \frac{(1-k)\,\mathbf q_i \pm k\,\mathbf q_{i+1}}{\left|(1-k)\,\mathbf q_i \pm k\,\mathbf q_{i+1}\right|}\]</div>
+<ul class="why">
+<li><b>\(\mathbf q\)</b>: The top part is the same weighted average as for marking. An average of two rotations is shorter than 1, and only a quaternion of length 1 is a pure rotation. The division corrects the length. The numbers \(\mathbf q\) and \(-\mathbf q\) describe the same rotation, so the sign \(\pm\) selects the one that is nearer. Without it, a knee can turn the long way around.</li>
+</ul>
 <p><strong>Steps that match the speed.</strong> \(\ell_i\) is the distance that clip \(i\) covers in one cycle. \(\varphi\) is the place in the cycle, from 0 to 1, and \(\Delta t\) is here the time of one picture:</p>
 <div class="m">\[\ell = \big((1-k)\,\ell_i + k\,\ell_{i+1}\big)\left(1 + 0.38\,\mathrm{clamp}\left(\tfrac{v - 4.2}{4},\ 0,\ 1\right)\right)\]</div>
 <div class="m">\[\varphi \leftarrow \left(\varphi + \mathrm{clamp}(v/\ell,\ 0,\ 2.3)\,\Delta t\right) \bmod 1\]</div>
 <p>When a player moves backwards, the clip runs backwards.</p>
+<ul class="why">
+<li><b>\(\ell\)</b>: If two clips are mixed, their step lengths must be mixed in the same way. The last factor makes the steps up to 38% longer above 4.2 m/s, because fast runners also take longer steps. The sprint clip covers only 2.71 m in one cycle. At 7.8 m/s, it would need 2.9 cycles per second, and with longer steps it needs 2.1.</li>
+<li><b>\(\varphi\)</b>: Speed divided by the length of a cycle is the number of cycles per second. The feet then move back as fast as the ground passes, and they do not slide. The limit 2.3 prevents legs that move too fast. \(\bmod\ 1\) starts the clip again at its end.</li>
+</ul>
 <p><strong>Kicks at the correct moment.</strong> \(t\) is the time since the action started, and \(t_c\) is the contact time in the match rules. \(t_e\) is the contact time in the clip, and \(r\) is the play speed. The clip then shows the contact when the ball leaves:</p>
 <div class="m">\[t_{\text{clip}} = t_e + r\,(t - t_c)\]</div>
+<ul class="why">
+<li><b>\(t_{\text{clip}}\)</b>: Put \(t = t_c\) into the formula: the last part is 0, and the clip shows its contact picture. The foot therefore meets the ball at the moment when the rules move the ball. The clip starts at a later point if its own preparation is too long.</li>
+</ul>
 <p><strong>Leaning</strong>, in radians, before smoothing. \(\dot v\) is the change of speed and \(\dot\theta\) is the turning speed:</p>
 <div class="m">\[\text{forward} = \mathrm{clamp}(0.02\,\dot v,\ -0.14,\ 0.16)\]\[\text{sideways} = \mathrm{clamp}(0.012\,\dot\theta\,v,\ -0.22,\ 0.22)\]</div>
+<ul class="why">
+<li><b>Forward</b>: A runner leans forwards to speed up and backwards to slow down. The lean is therefore proportional to \(\dot v\). The limits are about 9° forwards and 8° backwards.</li>
+<li><b>Sideways</b>: In a curve, the sideways acceleration is the turning speed times the speed, \(\dot\theta\,v\). A body in balance leans by about this acceleration divided by 9.81. The factor 0.012 gives about 12% of that lean, which is a choice for the look. The limit is about 13°.</li>
+</ul>
 <p><strong>Where the clips come from.</strong> For recorded movement, a script turns the recorded rotation of each main bone into a rotation of the game skeleton (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/tools/retarget.py#L83-L100"><code>retarget.py</code></a>):</p>
 <div class="m">\[\mathbf q_{\text{world}} = \mathbf y\,\mathbf q_{\text{recorded}}\,\mathbf a\,\mathbf q_{\text{rest}}\]\[\mathbf q_{\text{joint}} = \mathbf q_{\text{parent}}^{-1}\,\mathbf q_{\text{world}}\]</div>
 <p>\(\mathbf y\) turns the movement to face forward, \(\mathbf a\) corrects the different bone directions, and \(\mathbf q_{\text{rest}}\) is the bone at rest. The hip path is multiplied by the ratio of the leg lengths. For hand-made moves, a script gives the place of the hips, hands and feet at chosen times (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/tools/author_moves.py#L34-L48"><code>author_moves.py</code></a>). Blender then calculates the elbows and knees (inverse kinematics).</p>
+<ul class="why">
+<li><b>\(\mathbf q_{\text{world}}\)</b>: Rotations are applied from right to left: first the bone at rest, then the correction, then the recorded movement, then the direction of the body. The correction is necessary because the recorded skeleton and the game skeleton have different bone directions at rest.</li>
+<li><b>\(\mathbf q_{\text{joint}}\)</b>: The game stores each joint relative to its parent bone. The world rotation is \(\mathbf q_{\text{parent}}\,\mathbf q_{\text{joint}}\). Multiplication by the inverse of the parent rotation leaves only the part of this joint.</li>
+</ul>
 <p><strong>Example:</strong> you run at a defender. One opponent presses you, and a second one covers the way to the goal. If you pass, the jobs change within a tenth of a second.</p>
 <h2 id="how-the-ball-moves">How the ball moves</h2>
 <p>The real ball, the aim and the landing marker use the same step. Code: <a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ball.js#L6-L23"><code>step</code></a>.</p>
 <p><strong>In the air</strong>, gravity, air resistance and spin change the velocity \(\mathbf v\). \(\boldsymbol\omega\) is the spin in rad/s:</p>
 <div class="m">\[\dot{\mathbf v} = -9.81\,\hat{\mathbf y} - 0.013\,|\mathbf v|\,\mathbf v + 0.0045\,\boldsymbol\omega \times \mathbf v\]</div>
+<ul class="why">
+<li><b>\(\dot{\mathbf v}\)</b>: This is Newton's second law, divided by the mass of the ball. The three parts are:</li>
+<li><b>\(-9.81\,\hat{\mathbf y}\)</b>: Gravity pulls down with 9.81 m/s².</li>
+<li><b>\(-0.013\,|\mathbf v|\,\mathbf v\)</b>: Air resistance acts against the movement and increases with the square of the speed. At 25 m/s, it is 8.1 m/s². For a ball of 0.43 kg in normal air, 0.013 is the same as a drag coefficient of about 0.25.</li>
+<li><b>\(0.0045\,\boldsymbol\omega \times \mathbf v\)</b>: A spinning ball gets a sideways force (the Magnus effect). The cross product is at a right angle to the movement, so this force bends the path but does not change the speed. A sidespin of 25 rad/s at 25 m/s gives 2.8 m/s².</li>
+</ul>
 <p><strong>On the grass</strong>, the ball slows down. \(w\) is 1 in rain and 0 in dry weather:</p>
 <div class="m">\[\dot v = -\left(1.5\,(1 - 0.3w) + 0.013\,v^2\right)\]</div>
+<ul class="why">
+<li><b>\(\dot v\)</b>: The first part is the friction of the grass, which is the same at each speed. It makes the ball stop. The second part is the same air resistance as in the air. At 5 m/s, the two parts together are 1.8 m/s², and at 15 m/s they are 4.4 m/s². Wet grass has less friction, so rain removes 30% of the first part.</li>
+</ul>
 <p><strong>At a bounce</strong>, the ball keeps 58% of its vertical speed. It keeps 80% of its speed along the ground, or 90% in rain, and the spin adds or removes a small part.</p>
+<ul class="why">
+<li><b>58%, 80% and 90%</b>: A bounce loses energy. Height depends on the square of the speed, so the ball rises to about 34% of its earlier height (\(0.58^2\)). In rain, the ground grips the ball less, so the ball keeps more of its speed.</li>
+</ul>
 <p><strong>Aiming.</strong> To hit the target \(\mathbf q\) after \(T\) seconds, the code starts with a throw without air. It then simulates the flight 5 times, and corrects the start velocity by the miss each time (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/ball.js#L58-L66"><code>solve</code></a>):</p>
 <div class="m">\[\mathbf v_0 = \frac{\mathbf q - \mathbf b}{T} + \frac{9.81\,T}{2}\,\hat{\mathbf y}\]\[\mathbf v_0 \leftarrow \mathbf v_0 + \frac{\mathbf q - \mathbf b(T)}{T}\]</div>
+<ul class="why">
+<li><b>\(\mathbf v_0\), first value</b>: Without air, the place after \(T\) seconds is \(\mathbf b + \mathbf v_0 T - \tfrac12 \cdot 9.81\,T^2\,\hat{\mathbf y}\). Put this equal to \(\mathbf q\) and solve for \(\mathbf v_0\). The result is this formula. The upward part repays the fall during the flight.</li>
+<li><b>\(\mathbf v_0\), correction</b>: With air and spin, no simple formula exists, so the code tries a kick and measures the miss. A change of \(\mathbf v_0\) by 1 m/s moves the end by about \(T\) metres, so the miss is divided by \(T\). In a test shot of 25 m with spin, the miss decreased from 3.6 m to 0.6 cm after 5 corrections.</li>
+</ul>
 <p><strong>A pass goes ahead of the receiver.</strong> \(T\) is the travel time of the ball. A through ball goes \(3 + 3.4T\) metres further towards the goal (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L114-L120"><code>aimPass</code></a>):</p>
 <div class="m">\[\mathbf q = \mathbf p_{\text{receiver}} + 0.85\,T\,\mathbf v_{\text{receiver}}\]</div>
+<ul class="why">
+<li><b>\(\mathbf q\)</b>: The receiver runs while the ball travels, so the ball must go to the future place: speed times time ahead. The factor 0.85 aims a little short, because the receiver usually slows down to take the ball. \(T\) depends on \(\mathbf q\), and \(\mathbf q\) depends on \(T\), so the code calculates them 4 times in turn.</li>
+<li><b>\(3 + 3.4T\)</b>: A through ball goes into the empty space behind the defence. A longer travel time gives the receiver more time to run, so the distance increases with \(T\).</li>
+</ul>
 <p><strong>At a player's feet</strong>, the ball is pulled to a point in front of the player. \(v\) is the speed of the player and \(t\) is the time with the ball. A player with a high touch rating keeps the ball closer (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L75-L83"><code>dribble</code></a>):</p>
 <div class="m">\[d = 0.42 + 0.035v + \tfrac12\big(1 + \cos((4.5 + 0.7v)\,t)\big)\,v\,\big(0.045 + 0.0012\,(100 - \text{touch})\big)\]</div>
+<ul class="why">
+<li><b>\(d\)</b>: A player pushes the ball away and then runs after it. The part \(\tfrac12(1 + \cos)\) goes from 1 to 0 and back, which repeats this push. At 7 m/s, there are about 1.5 pushes per second. The first two parts are the smallest distance, which increases with the speed. The last factor is the size of the push. At 7 m/s, it is 0.40 m for a touch rating of 90 and 0.65 m for a rating of 60. A fast player with a low rating therefore gives the defender a better chance.</li>
+</ul>
 <h2 id="why-each-match-is-different">Why each match is different</h2>
 <ul>
 <li><strong>You:</strong> the other players react to each move that you make.</li>
@@ -188,10 +339,22 @@ p{margin:0 0 16px}a{color:#2dd4bf}strong{color:#e2e8f0}code{background:#1e293b;c
 <div class="m">\[\varepsilon_{\text{shot}} = 2.3R\,\big(0.048 + 0.0026\,(100 - \text{shot}) + 0.05P + \kappa\big)\]</div>
 <div class="m">\[R = \frac{U_1 + U_2 + U_3 - 1.5}{1.5}\]\[\kappa = 0.012\,(2-\delta) + 0.05E \ \text{ for the computer team, 0 for your team}\]</div>
 <p>These are the values for a pass along the ground and for a shot in open play. The height of a shot also gets a random error.</p>
+<ul class="why">
+<li><b>\(\varepsilon_{\text{pass}}\)</b>: The parts in the brackets are the causes of a bad kick, and they are added: a basic error, low skill, pressure and difficulty. \(R\) then selects the direction and the size. With a pass rating of 80 and no pressure, a typical error is 2.4°, or 0.8 m over a distance of 20 m. The largest possible error is 7.2°.</li>
+<li><b>\(\varepsilon_{\text{shot}}\)</b>: The form is the same, but the numbers are larger, because a player hits a shot harder than a pass. With a shot rating of 80 and no pressure, a typical error is 4.4°. In an early test, three of four shots were on target. That was too accurate, so the error was increased.</li>
+<li><b>\(R\)</b>: The sum of three random numbers gives a bell shape: small errors are frequent and large errors are rare. The average of the sum is 1.5. The subtraction makes the average 0, and the division gives the range from −1 to 1. A typical size of \(R\) is 1/3 (the standard deviation).</li>
+<li><b>\(\kappa\)</b>: This part makes the computer team less accurate on lower levels. It is 0.060 at Amateur, 0.034 at Semi-pro, 0.012 at Professional and 0.008 at World class.</li>
+</ul>
 <p><strong>Chance to win a tackle</strong>, if the ball is near enough to the foot. \(r\) is the reach (1.35 m, or 1.25 m for a slide), and \(d_b\) is the distance from the foot to the ball (<a href="https://github.com/az9713/opus-5.6-football-game/blob/aecb88c3f6899716e59073d2d0eebad36aa1269e/src/sim/match.js#L158-L165"><code>challenge</code></a>):</p>
 <div class="m">\[P_{\text{win}} = 0.42 + 0.008\,(\text{tackle} - \text{touch}_{\text{opponent}}) + 0.12\,[\text{slide}] - 0.22\,[\text{from behind}] + 0.22\,(r - d_b)\]</div>
+<ul class="why">
+<li><b>\(P_{\text{win}}\)</b>: Equal players start at 0.42, so the owner of the ball has a small advantage. Ten points more in tackling than the opponent has in touch add 0.08. A slide reaches farther and adds 0.12, but it also causes more fouls. From behind, the body of the opponent is in the way, which removes 0.22. The last part rewards good timing: the nearer the foot is to the ball, the higher the chance. The code adds the parts, because each cause then has a clear and separate effect.</li>
+</ul>
 <p><strong>Player ratings.</strong> \(Q\) is the quality of the club (77 to 84), and \(B\) is a bonus or a reduction for the position, from −16 to 6:</p>
 <div class="m">\[\text{rating} = \mathrm{clamp}\big(\mathrm{round}(Q + B + 14\,(U - 0.5)),\ 40,\ 97\big)\]</div>
+<ul class="why">
+<li><b>\(\text{rating}\)</b>: The quality of the club sets the average, so a better club has better players. \(B\) gives each position its own strengths: strikers shoot better than defenders. The random part is from −7 to 7, so two players in the same position are different. The function \(\mathrm{round}\) gives a whole number, and the limits 40 and 97 prevent useless and perfect players.</li>
+</ul>
 <h2 id="what-is-fixed">What is fixed</h2>
 <ul>
 <li><strong>The rules of football</strong>, such as offside and throw-ins.</li>
