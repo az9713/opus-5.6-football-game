@@ -1,10 +1,10 @@
 # HANDOFF - Opus 5.6 Football
-**Read this first in each new session.** There is no CLAUDE.md in this repo. The player guide is README.md, the design is docs/DESIGN.md, and the full history is DEVELOPMENT-JOURNEY.html.
+**Read this first in each new session.** There is no CLAUDE.md in this repo. The player guide is README.md, the design is docs/DESIGN.md, the formulas are in MOVEMENT-MATH.html, and the full history is DEVELOPMENT-JOURNEY.html.
 
-## Current state (verified 2026-12-27)
+## Current state (verified 2026-12-28)
 - The game is finished, public and playable: https://az9713.github.io/opus-5.6-football-game/ (repo: https://github.com/az9713/opus-5.6-football-game, branch `main`, MIT licence).
-- Each push to `main` starts `.github/workflows/pages.yml`: 30 tests, build, then publish of the game, the journey page and the mathematics page only. The run for commit `332f82e` passed, and the live page answered.
-- README.md has a first-match guide, all controls, and "How the other players think": the rules in words, with links to exact code lines. MOVEMENT-MATH.html has the same rules with the formulas (MathJax from a CDN), because the GitHub phone app does not show formulas in README.md. The code links point to commit `aecb88c`. If the rules in src/ change, update both files.
+- Each push to `main` starts `.github/workflows/pages.yml`: 30 tests, build, then publish of the game, the journey page and the mathematics page only. The run for commit `827048f` passed, and the live game and mathematics pages answered.
+- README.md has a first-match guide, all controls, and "How the other players think": the rules in words, with links to exact code lines. MOVEMENT-MATH.html has the same rules with the formulas (MathJax from a CDN), because the GitHub phone app does not show formulas in README.md. The code links point to commit `aecb88c`. If the rules in src/ change, update both files. No code in src/ changed after `aecb88c`.
 - Decided by the owner: the title stays "Opus 5.6 Football" (the first title was "Full Time 27"). README.md only, no README.html. The two video pictures stay, with credit. No Higgsfield and no paid services.
 - Not in the repo: `raw/` (in .gitignore), because its .blend files contain a path from the build computer. It exists only on the build computer.
 
@@ -12,6 +12,7 @@
 - **Start here: ask the owner for play feedback, then fix what they report.** No person has reported yet how the game feels. Ask about pass aim, player switching, difficulty and sound. Change numbers in src/sim, run the checks below, then push.
 - iPhone test (Safari, live page): ask for the fps number, tap accuracy and button reach. If it holds 60 fps, try `?lite=0` (full graphics) and make it the default for fast phones.
 - Offered, not decided: make long shot presses less extreme. Measured on simulated shots at the middle of the goal, from 13 and 19 m, no keeper in the way: hold 0.3 s = 1 to 7% over the goal, 0.5 s = 11 to 22%, 0.7 s = about 58%, 0.8 s or more = 93 to 98%. The height is set in `humanKick` in src/sim/match.js.
+- Mathematics page: ask the owner if the formulas look correct in Safari on the phone. Checked only in Chrome at a phone size of 402 px: no errors, no formula wider than the screen.
 - If the owner asks for something else, that comes first.
 
 ## Open faults and gaps
@@ -40,6 +41,9 @@
 - Below 60 fps one frame holds several steps. The stick must stay in each step (before the fix, players ran at about 0.3 m/s at 30 fps).
 - The build uses relative paths (`--base=./`), because the page is in a subfolder of the site.
 
+- Formulas: GitHub's converter leaves ```math blocks inside lists as plain code, and the GitHub phone app shows all formulas as source text. Put formulas only in MOVEMENT-MATH.html.
+- MathJax 4 with `displayOverflow: 'linebreak'` prints parts of an `aligned` block on top of each other on a narrow screen. Use one `\[...\]` for each line, with the label in HTML.
+
 ## Measured (2026-12-27)
 - Laptop with a separate graphics card, window in front: 114 fps over 20 s. Live page: about 144 fps in a short check.
 - Emulated phone (844x390, CPU slowed 4 times): 17 to 45 fps, 120 fps without the slowdown.
@@ -49,4 +53,6 @@
 ## How the work was done
 - Skills used: superpowers:brainstorming (plan), dev-journey (the journey page), handoff-after-clear (this file). Always on: ponytail (smallest change that works) and asd-ste100 (short, plain English).
 - Small measuring scripts were temporary. The shot test puts one player with the ball at 13 or 19 m, calls `m.step({ mx: 1, mz, release: { shoot: seconds } })` for 150 seeds, and records the ball height at the goal line. `free()` in tests/human.test.mjs gives the starting position.
-- Cleanup of temporary files is finished. The MakeHuman pack and the Blender profile with MPFB are in `../player-build-files` on the build computer (`assets` and `blenderhome`).
+- MOVEMENT-MATH.html was made one time by temporary scripts. Edit the HTML directly.
+- Formula check (temporary script, 2026-12-28): copy src/sim to a temporary folder, export `threat`, `lane`, `open`, `options` and `press` from ai.js, write the formulas again from the page, and compare them with the code during simulated matches at 0.45, 0.75, 1 and 1.3. Agreed: running, turn limit, top speed, reach time, place value, pressure, goal chance, pass lane, pass score, home place (without defenders and keepers), press target, ball in air and on grass. Compared only by reading: goalkeeper, clip mixing, kick error, tackle, dribble, cover and mark.
+- Cleanup of the temporary files from the build (2026-12-27) is finished. The MakeHuman pack and the Blender profile with MPFB are in `../player-build-files` on the build computer (`assets` and `blenderhome`).
