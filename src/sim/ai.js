@@ -87,7 +87,7 @@ function air(m, p) { // jump for a high ball that will be in reach at contact ti
 function press(m, p) {
   const o = m.owner, b = m.ball, g = -m.dir[p.t] * L, D = dist(p, o), gd = hyp(g - o.x, o.z) || 1, goalside = Math.abs(p.x - g) < Math.abs(o.x - g), stand = goalside && D < 3 ? 1.15 : .2;
   p.tx = o.x + o.vx * .35 + (g - o.x) / gd * stand; p.tz = o.z + o.vz * .35 - o.z / gd * stand; p.sp = D < 2.6 && goalside ? Math.max(4.6, hyp(o.vx, o.vz) + 1) : 8.6 - (m.isAI(p) ? m.ease * 4 : 0); p.face = Math.atan2(b.z - p.z, b.x - p.x);
-  if (m.busy(p) || p.act) return; const db = hyp(b.x - p.x, b.z - p.z), eager = (.5 + .5 * m.diff) * (m.inBox(p.x, p.z, p.t) ? .7 : 1); p.think -= DT; if (p.think > 0) return;
+  if (m.busy(p) || p.act) return; const db = hyp(b.x - p.x, b.z - p.z), eager = (m.isAI(p) ? .5 + .5 * m.diff : 1) * (m.inBox(p.x, p.z, p.t) ? .7 : 1); p.think -= DT; if (p.think > 0) return;
   if (db < 1.35) { p.think = .35 + m.rnd() * .5; if (m.rnd() < .62 * eager) m.start(p, 'tackle', { face: p.face }); }
   else if (db < 2.6 && !goalside && hyp(o.vx, o.vz) > 5 && m.rnd() < .035 * eager) { p.think = 1.5; p.h = Math.atan2(b.z + b.vz * .25 - p.z, b.x + b.vx * .25 - p.x); m.start(p, 'slide', { face: p.h }); }
 }
@@ -110,8 +110,8 @@ function options(m, p, from = m.ball) { const out = []; const line = m.offLine(p
   return out; }
 function shoot(m, p, extra = {}) { const k = m.teams[1 - p.t].xi[0], gx = m.dir[p.t] * L, far = Math.sign(-(k.z) || 1), side = m.rnd() < .72 ? far : -far, D = hyp(gx - p.x, p.z); m.kick(p, 'shot', { aim: { x: gx, y: .3 + m.rnd() ** 1.5 * 1.8, z: side * (2.2 + m.rnd() * 1.15) }, speed: clamp(21 + D * .25 + m.rnd() * 4, 20, 31), curl: -side * m.dir[p.t] * m.rnd() * 25, ...extra }); }
 function carry(m, p) {
-  const d = m.dir[p.t], pr = m.pressure(p); p.think -= DT;
-  if (p.think <= 0) { p.think = .2 + m.rnd() * .16 + (1 - m.diff) * .08; const n = () => 1 + (m.rnd() + m.rnd() - 1) * (.35 + (1 - m.diff) * .3), here = threat(m.af(p), p.z), D = hyp(L - m.af(p), p.z);
+  const d = m.dir[p.t], pr = m.pressure(p), diff = m.isAI(p) ? m.diff : 1; p.think -= DT;
+  if (p.think <= 0) { p.think = .2 + m.rnd() * .16 + (1 - diff) * .08; const n = () => 1 + (m.rnd() + m.rnd() - 1) * (.35 + (1 - diff) * .3), here = threat(m.af(p), p.z), D = hyp(L - m.af(p), p.z);
     let best = { ev: -1 }; if (D < 31 && m.af(p) < L - .5) { const g = xg(m, p, m.ball.x, m.ball.z); if (g > .035) best = { kind: 'shot', ev: (g * 1.05 + .006) * n() }; }
     for (const o of options(m, p)) { const e = o.ev * n() + (pr > .5 ? .004 : 0) + (p.own > 2.2 ? .004 : 0); if (e > best.ev) best = { ...o, ev: e }; }
     if (m.af(p) > L - 22 && Math.abs(p.z) > 11) { const q = crossTarget(m, p); if (q) { const e = (.018 + .05 * open(m, q)) * n(); if (e > best.ev) best = { kind: 'cross', q, ev: e }; } }
