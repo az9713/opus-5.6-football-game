@@ -159,7 +159,7 @@ The Blender source files and the raw movement recordings are not in this repo, s
 
 ## Tests
 
-- `npm test` runs 30 tests: 18 for the rules and 12 for the controls.
+- `npm test` runs 31 tests: 18 for the rules and 13 for the controls.
 - `npm run matches` plays computer matches without graphics and prints the averages.
 
 ## Credits and licences
