@@ -4,7 +4,7 @@
 ## Current state (verified 2026-12-27)
 - The game is finished, public and playable: https://az9713.github.io/opus-5.6-football-game/ (repo: https://github.com/az9713/opus-5.6-football-game, branch `main`, MIT licence).
 - Each push to `main` starts `.github/workflows/pages.yml`: 30 tests, build, then publish of the game and the journey page only. The run for commit `332f82e` passed, and the live page answered.
-- README.md has a first-match guide, all controls, and "How the other players think" with 20 links to exact code lines. The links point to commit `aecb88c`. If the rules in src/ change, update these links.
+- README.md has a first-match guide, all controls, and "How the other players think": the rules in words, the mathematics, and 38 links to exact code lines. The links point to commit `aecb88c`. If the rules in src/ change, update the formulas, the numbers and these links.
 - Decided by the owner: the title stays "Opus 5.6 Football" (the first title was "Full Time 27"). README.md only, no README.html. The two video pictures stay, with credit. No Higgsfield and no paid services.
 - Not in the repo: `raw/` (in .gitignore), because its .blend files contain a path from the build computer. It exists only on the build computer.
 
